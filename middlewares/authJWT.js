@@ -60,6 +60,8 @@ exports.requirePatientToken = async(req, res, next) => {
 						name: user.name,
 						phone: user.phone,
 						email: user.email,
+						dob: user.dob,
+						gender: user.gender,
 						createdAt: user.createdAt
 					}
 					next()

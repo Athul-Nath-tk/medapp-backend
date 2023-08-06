@@ -7,7 +7,7 @@ const doctorSchema = new mongoose.Schema({
 	},
 	username: {
 		type: String,
-		unique: [true, "Email already exists"],
+		unique: [true, "Username already exists"],
 	},
 	password: {
 		type: String,

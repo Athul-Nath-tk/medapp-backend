@@ -37,7 +37,7 @@ router.post('/login', async(req, res) => {
 		if(!pass) {
 			return res.status(404).end()
 		}
-		const token = jwt.sign({ id: user._id, type: 'doctor' }, process.env.API_SECRET, { expiresIn: 2592000 })
+		const token = jwt.sign({ id: user._id, type: 'patient' }, process.env.API_SECRET, { expiresIn: 2592000 })
 		res.status(200).json({ token, name: user.name, email: user.email, phone: user.phone, gender: user.gender, dob: user.dob })
 	} catch (error) {
 		res.status(500).json({message: error.message})

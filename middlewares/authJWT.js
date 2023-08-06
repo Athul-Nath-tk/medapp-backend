@@ -19,58 +19,89 @@ const parseToken = (authorization) => new Promise((resolve, reject) => {
 	}
 })
 
-exports.requireDoctorToken = async(req, res, next) => {
+
+
+
+
+exports.parseDoctorToken = async(token) => {
 	try {
-		const decoded = await parseToken(req.headers?.authorization)
+		const decoded = await parseToken(token)
 		if(decoded.type==="doctor") {
-			try {
-				const user = await DoctorModel.findOne({ _id: decoded.id })
-				if(!user) res.status(401).send({ message: "The doctor account does not exist anymore" })
-				else {
-					req.user = {
-						username: user.username,
-						name: user.name,
-						phone: user.phone,
-						url: user.url,
-						dp: user.dp,
-						designation: user.designation,
-						qualification: user.qualification,
-						bio: user.bio,
-						speciality: user.speciality
-					}
-					next()
+			const user = await DoctorModel.findOne({ _id: decoded.id })
+			if(!user) return false;
+			else {
+				return {
+					_id: decoded.id,
+					username: user.username,
+					name: user.name,
+					phone: user.phone,
+					url: user.url,
+					dp: user.dp,
+					designation: user.designation,
+					qualification: user.qualification,
+					bio: user.bio,
+					speciality: user.speciality
 				}
-			} catch (error) {
-				res.status(500).end()
 			}
-		} else throw "Invalid token: Authenticate using a doctor account"
-	} catch (error) {
-		res.status(401).json({ message: error.message })
+		} else return false;
+	} catch (e) {
+		return false;
+		console.error(e);
 	}
 }
+
+exports.requireDoctorToken = async(req, res, next) => {
+	try {
+		const doctor = await exports.parseDoctorToken(req.headers?.authorization);
+		if(!doctor) res.status(401).end();
+		else {
+			req.user = doctor;
+			next()
+		}
+	} catch (e) {
+		res.status(500).end()
+		console.error(e)
+	}
+}
+
+
+
+
+
+exports.parsePatientToken = async(token) => {
+	try {
+		const decoded = await parseToken(token)
+		if(decoded.type==="patient") {
+			const user = await PatientModel.findOne({ _id: decoded.id })
+			if(!user) return false;
+			else {
+				return {
+					_id: decoded.id,
+					name: user.name,
+					phone: user.phone,
+					email: user.email,
+					dob: user.dob,
+					gender: user.gender,
+					createdAt: user.createdAt
+				}
+			}
+		} else return false;
+	} catch (e) {
+		return false;
+		console.error(e);
+	}
+}
+
 exports.requirePatientToken = async(req, res, next) => {
 	try {
-		const decoded = await parseToken(req.headers?.authorization)
-		if(decoded.type==="doctor") {
-			try {
-				const user = await PatientModel.findOne({ _id: decoded.id })
-				if(!user) res.status(401).send({ message: "The patient account does not exist anymore" })
-				else {
-					req.user = {
-						name: user.name,
-						phone: user.phone,
-						email: user.email,
-						dob: user.dob,
-						gender: user.gender,
-						createdAt: user.createdAt
-					}
-					next()
-				}
-			} catch (error) {
-				res.status(500).end()
-			}
-		} else throw "Invalid token: Authenticate using a doctor account"
-	} catch (error) {
-		res.status(401).json({ message: error.message })
+		const patient = await exports.parsePatientToken(req.headers?.authorization);
+		if(!patient) res.status(401).end();
+		else {
+			req.user = patient;
+			next()
+		}
+	} catch (e) {
+		res.status(500).end()
+		console.warn(e)
 	}
 }

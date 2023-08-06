@@ -2,9 +2,9 @@ require('dotenv').config()
 const express = require('express')
 const mongoose = require('mongoose')
 const bodyParser = require('body-parser')
-const routes = require('./routes')
+const cors = require('cors')
 
-mongoose.connect('mongodb://127.0.0.1:27017')
+mongoose.connect('mongodb://127.0.0.1:27017/minipro')
 const database = mongoose.connection
 
 database.on('error', err => {
@@ -14,17 +14,15 @@ database.once('connected', () => {
 	console.log('Database connected')
 })
 
-
-
 const app = express()
+require('express-ws')(app)
+const routes = require('./routes')
 
-app.use(bodyParser.json())
-app.use(bodyParser.urlencoded({ extended: true }))
+app.use(bodyParser.json({limit: '10mb'}))
+app.use(cors({ origin: '*' }))
 
 app.use(routes)
-app.get('/', (req, res) => {
-	res.send('MedApp (Under Construction)')
-})
+app.use('/files', express.static('files'))
 
 app.listen(process.env.PORT, () => {
 	console.log(`MedApp listening on port ${process.env.PORT}.`)
